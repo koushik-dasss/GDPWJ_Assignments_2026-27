@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>STEP 2 - Movement, Rotation, Thrust, Wrap</title>
+        <style>
+            body{ background: #050607; display: flex; justify-content: center; margin: 0; padding-top: 20px;}
+            canvas{ background: #0a0f0c; border: 1px solid #1c8a54;}
+        </style>
+    </head>
+    <body>
+        <canvas id="game" width="700" height="500"></canvas>
+        <script>
+            const canvas=document.getElementById('game');
+            const ctx=canvas.getContext('2d');
+            const ship={x:350, y:250, vx:0, vy:0, angle: -Math.PI / 2 };
+            const keys={};
+            window.addEventListener('keydown',e=>keys[e.code]=true);
+            window.addEventListener('keyup',e=>keys[e.code]=false);
+            function wrap(obj){
+                if(obj.x<0)obj.x=canvas.width;
+                if(obj.x>canvas.width)obj.x=0;
+                if(obj.y<0)obj.y=canvas.height;
+                if(obj.y>canvas.height)obj.y=0;
+            }
+            function updateShip(){
+                if(keys['ArrowLeft'])ship.angle-=0.06;
+                if(keys['ArrowRight'])ship.angle+=0.06;
+                if(keys['ArrowUp']){
+                    ship.vx+=Math.cos(ship.angle)*0.1;
+                    ship.vy+=Math.sin(ship.angle)*0.1;
+                }
+                ship.vx*=0.99;
+                ship.vy*=0.99;
+                ship.x+=ship.vx;
+                ship.y+=ship.vy;
+                wrap(ship);
+            }
+            function drawShip(){
+                ctx.save();
+                ctx.translate(ship.x,ship.y);
+                ctx.rotate(ship.angle);
+                ctx.strokeStyle='#35ff8f';
+                ctx.beginPath();
+                ctx.moveTo(15,0);
+                ctx.lineTo(-10,10);
+                ctx.lineTo(-10,-10);
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+            }
+            function loop(){
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                updateShip();
+                drawShip();
+                requestAnimationFrame(loop);
+            }
+            loop();
+        </script>
+    </body>
+</html>
