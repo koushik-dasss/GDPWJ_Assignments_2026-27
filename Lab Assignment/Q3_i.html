@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GDPWJ Lab Assignment Qs.3-i </title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #eeeeee;
+        }
+
+        canvas {
+            background-color: black;
+            border: 1px solid black;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>GDPWJ Lab Assignment Qs. 3-i</h2>
+
+    <canvas id="asteroids" width="600" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById("asteroids");
+        const context = canvas.getContext("2d");
+        context.save();
+        context.translate(200, 150);
+        context.beginPath();
+        context.rect(0, 0, 100, 60);
+        context.fillStyle = "yellow";
+        context.fill();
+        context.strokeStyle = "white";
+        context.stroke();
+        context.restore(); 
+    </script>
+</body>
+</html>
