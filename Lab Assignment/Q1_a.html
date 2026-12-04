@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question 1(A)</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Question 1(A) - Three Point Path</h2>
+
+<canvas id="canvas" width="400" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+// Draw blue grid
+function drawGrid() {
+    ctx.beginPath();
+    ctx.strokeStyle = "blue";
+    ctx.lineWidth = 0.5;
+
+    for (let x = 0; x <= canvas.width; x += 25) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+    }
+
+    for (let y = 0; y <= canvas.height; y += 25) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+    }
+
+    ctx.stroke();
+}
+
+drawGrid();
+
+// Draw path
+ctx.beginPath();
+ctx.moveTo(50, 50);
+ctx.lineTo(100, 150);
+ctx.lineTo(150, 100);
+ctx.strokeStyle = "white";
+ctx.lineWidth = 2;
+ctx.stroke();
+
+// Labels
+ctx.fillStyle = "yellow";
+ctx.font = "12px Arial";
+ctx.fillText("(50,50)", 55, 45);
+ctx.fillText("(100,150)", 105, 165);
+ctx.fillText("(150,100)", 155, 95);
+</script>
+
+</body>
+</html>
