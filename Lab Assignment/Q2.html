@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grid and Random Pac-Man</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Major and Minor Grids with Random Pac-Men</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+// Draw major and minor grids
+function draw_grid(minor = 10, major = 50,
+                   stroke = "blue", fill = "black") {
+
+    ctx.fillStyle = fill;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = stroke;
+    ctx.font = "10px Arial";
+
+    // Vertical grid lines
+    for (let x = 0; x <= canvas.width; x += minor) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+
+        ctx.lineWidth = x % major === 0 ? 1.5 : 0.3;
+        ctx.stroke();
+    }
+
+    // Horizontal grid lines
+    for (let y = 0; y <= canvas.height; y += minor) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+
+        ctx.lineWidth = y % major === 0 ? 1.5 : 0.3;
+        ctx.stroke();
+    }
+
+    // Coordinate labels
+    ctx.fillStyle = "white";
+
+    for (let x = 0; x < canvas.width; x += major) {
+        ctx.fillText(x, x + 3, 12);
+    }
+
+    for (let y = major; y < canvas.height; y += major) {
+        ctx.fillText(y, 3, y - 3);
+    }
+}
+
+// Draw Pac-Man
+function drawPacman(x, y, radius, mouth) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.arc(x, y, radius, mouth, 2 * Math.PI - mouth);
+    ctx.closePath();
+
+    ctx.fillStyle = "yellow";
+    ctx.fill();
+}
+
+draw_grid();
+
+// Generate random Pac-Men
+do {
+    let radius = 10 + Math.random() * 15;
+    let mouth = 0.2 + Math.random() * 0.5;
+
+    let x = 30 + Math.random() * (canvas.width - 60);
+    let y = 30 + Math.random() * (canvas.height - 60);
+
+    drawPacman(x, y, radius, mouth);
+
+} while (Math.random() <= 0.9);
+
+</script>
+
+</body>
+</html>
