@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spaceship Controls</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Spaceship Keyboard Controls</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<p>UP: Thrust | LEFT/RIGHT: Rotate | SPACE: Shoot</p>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let ship = {
+    x: 300,
+    y: 200,
+    angle: 0,
+    vx: 0,
+    vy: 0
+};
+
+let bullets = [];
+let keys = {};
+
+// Keyboard controls
+document.addEventListener("keydown", function(e) {
+    if (["ArrowUp", "ArrowLeft", "ArrowRight",
+         "Space"].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (e.code === "Space" && !keys.Space) {
+        shoot();
+    }
+
+    keys[e.code] = true;
+});
+
+document.addEventListener("keyup", function(e) {
+    keys[e.code] = false;
+});
+
+// Fire projectile from spaceship nose
+function shoot() {
+    bullets.push({
+        x: ship.x + 22 * Math.cos(ship.angle),
+        y: ship.y + 22 * Math.sin(ship.angle),
+        vx: ship.vx + 6 * Math.cos(ship.angle),
+        vy: ship.vy + 6 * Math.sin(ship.angle)
+    });
+}
+
+function update() {
+    // Steering
+    if (keys.ArrowLeft)
+        ship.angle -= 0.05;
+
+    if (keys.ArrowRight)
+        ship.angle += 0.05;
+
+    // Thruster
+    if (keys.ArrowUp) {
+        ship.vx += 0.12 * Math.cos(ship.angle);
+        ship.vy += 0.12 * Math.sin(ship.angle);
+    }
+
+    // Friction
+    ship.vx *= 0.99;
+    ship.vy *= 0.99;
+
+    ship.x += ship.vx;
+    ship.y += ship.vy;
+
+    // Screen wrapping
+    ship.x = (ship.x + canvas.width) % canvas.width;
+    ship.y = (ship.y + canvas.height) % canvas.height;
+
+    // Move projectiles
+    for (let b of bullets) {
+        b.x += b.vx;
+        b.y += b.vy;
+    }
+
+    // Remove projectiles outside canvas
+    bullets = bullets.filter(b =>
+        b.x >= 0 && b.x <= canvas.width &&
+        b.y >= 0 && b.y <= canvas.height
+    );
+}
+
+function drawShip() {
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.rotate(ship.angle);
+
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(-15, -13);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-15, 13);
+    ctx.closePath();
+
+    ctx.strokeStyle = "yellow";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Thruster flame
+    if (keys.ArrowUp) {
+        ctx.beginPath();
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-27, 0);
+        ctx.lineTo(-12, 6);
+        ctx.strokeStyle = "orange";
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawShip();
+
+    for (let b of bullets) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 3, 0, 2 * Math.PI);
+        ctx.fillStyle = "red";
+        ctx.fill();
+    }
+}
+
+function animate() {
+    update();
+    draw();
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
