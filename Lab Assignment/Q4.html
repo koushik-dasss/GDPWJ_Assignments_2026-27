@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Animated Asteroids</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Animated Asteroid Scene</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+class Asteroid {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.radius = 15 + Math.random() * 15;
+
+        this.vx = Math.random() * 3 - 1.5;
+        this.vy = Math.random() * 3 - 1.5;
+
+        this.angle = Math.random() * 2 * Math.PI;
+        this.rotation = Math.random() * 0.06 - 0.03;
+
+        this.vertices = [];
+
+        for (let i = 0; i < 8; i++) {
+            this.vertices.push(0.7 + Math.random() * 0.5);
+        }
+    }
+
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.angle += this.rotation;
+
+        this.x = (this.x + canvas.width) % canvas.width;
+        this.y = (this.y + canvas.height) % canvas.height;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+
+        ctx.beginPath();
+
+        for (let i = 0; i < this.vertices.length; i++) {
+            let a = i * 2 * Math.PI / this.vertices.length;
+            let r = this.radius * this.vertices[i];
+
+            let x = r * Math.cos(a);
+            let y = r * Math.sin(a);
+
+            if (i === 0)
+                ctx.moveTo(x, y);
+            else
+                ctx.lineTo(x, y);
+        }
+
+        ctx.closePath();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+    }
+}
+
+// Create multiple asteroids
+let asteroids = [];
+
+for (let i = 0; i < 10; i++) {
+    asteroids.push(new Asteroid());
+}
+
+// Game loop
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let a of asteroids) {
+        a.update();
+        a.draw();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
