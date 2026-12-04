@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Keyboard Controlled Pac-Man</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Keyboard Controlled Pac-Man</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<p>Use Arrow Keys to move Pac-Man</p>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let pacman = {
+    x: 300,
+    y: 200,
+    radius: 18,
+    speed: 3,
+    angle: 0
+};
+
+let keys = {};
+
+// Keyboard event handlers
+document.addEventListener("keydown", function(e) {
+    if (e.key.startsWith("Arrow")) {
+        e.preventDefault();
+        keys[e.key] = true;
+    }
+});
+
+document.addEventListener("keyup", function(e) {
+    keys[e.key] = false;
+});
+
+function update() {
+    if (keys["ArrowUp"]) {
+        pacman.y -= pacman.speed;
+        pacman.angle = -Math.PI / 2;
+    }
+    else if (keys["ArrowDown"]) {
+        pacman.y += pacman.speed;
+        pacman.angle = Math.PI / 2;
+    }
+    else if (keys["ArrowLeft"]) {
+        pacman.x -= pacman.speed;
+        pacman.angle = Math.PI;
+    }
+    else if (keys["ArrowRight"]) {
+        pacman.x += pacman.speed;
+        pacman.angle = 0;
+    }
+
+    // Keep Pac-Man inside canvas
+    pacman.x = Math.max(pacman.radius,
+        Math.min(canvas.width - pacman.radius, pacman.x));
+
+    pacman.y = Math.max(pacman.radius,
+        Math.min(canvas.height - pacman.radius, pacman.y));
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.beginPath();
+    ctx.moveTo(pacman.x, pacman.y);
+
+    ctx.arc(pacman.x, pacman.y, pacman.radius,
+            pacman.angle + 0.3,
+            pacman.angle + 2 * Math.PI - 0.3);
+
+    ctx.closePath();
+    ctx.fillStyle = "yellow";
+    ctx.fill();
+}
+
+function animate() {
+    update();
+    draw();
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
