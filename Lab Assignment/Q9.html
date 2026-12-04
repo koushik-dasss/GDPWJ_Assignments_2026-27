@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Asteroids Collision Detection</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Asteroids - Collision Detection</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<p>UP: Thrust | LEFT/RIGHT: Rotate | SPACE: Shoot</p>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let ship = {
+    x: 300,
+    y: 200,
+    angle: 0,
+    vx: 0,
+    vy: 0,
+    radius: 20,
+    health: 3
+};
+
+let asteroids = [];
+let bullets = [];
+let keys = {};
+let score = 0;
+
+// Create asteroids
+function createAsteroids() {
+    for (let i = 0; i < 6; i++) {
+        let x, y;
+
+        do {
+            x = Math.random() * canvas.width;
+            y = Math.random() * canvas.height;
+        } while (Math.hypot(x - ship.x, y - ship.y) < 100);
+
+        asteroids.push({
+            x: x,
+            y: y,
+            radius: 20,
+            vx: Math.random() * 2 - 1,
+            vy: Math.random() * 2 - 1
+        });
+    }
+}
+
+// Keyboard controls
+document.addEventListener("keydown", function(e) {
+    if (["ArrowUp", "ArrowLeft", "ArrowRight",
+         "Space"].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (e.code === "Space" && !keys.Space &&
+        ship.health > 0) {
+        shoot();
+    }
+
+    keys[e.code] = true;
+});
+
+document.addEventListener("keyup", function(e) {
+    keys[e.code] = false;
+});
+
+function shoot() {
+    bullets.push({
+        x: ship.x + 22 * Math.cos(ship.angle),
+        y: ship.y + 22 * Math.sin(ship.angle),
+        vx: ship.vx + 6 * Math.cos(ship.angle),
+        vy: ship.vy + 6 * Math.sin(ship.angle),
+        radius: 3
+    });
+}
+
+// Circle-to-circle collision detection
+function collision(a, b) {
+    let dx = a.x - b.x;
+    let dy = a.y - b.y;
+
+    let distance = Math.hypot(dx, dy);
+
+    return distance <= a.radius + b.radius;
+}
+
+function wrap(obj) {
+    obj.x = (obj.x + canvas.width) % canvas.width;
+    obj.y = (obj.y + canvas.height) % canvas.height;
+}
+
+function update() {
+    if (ship.health <= 0) return;
+
+    // Ship movement
+    if (keys.ArrowLeft)
+        ship.angle -= 0.05;
+
+    if (keys.ArrowRight)
+        ship.angle += 0.05;
+
+    if (keys.ArrowUp) {
+        ship.vx += 0.1 * Math.cos(ship.angle);
+        ship.vy += 0.1 * Math.sin(ship.angle);
+    }
+
+    ship.vx *= 0.99;
+    ship.vy *= 0.99;
+
+    ship.x += ship.vx;
+    ship.y += ship.vy;
+
+    wrap(ship);
+
+    // Asteroid movement
+    for (let a of asteroids) {
+        a.x += a.vx;
+        a.y += a.vy;
+        wrap(a);
+    }
+
+    // Projectile movement
+    for (let b of bullets) {
+        b.x += b.vx;
+        b.y += b.vy;
+    }
+
+    // Ship and asteroid collision
+    for (let i = asteroids.length - 1; i >= 0; i--) {
+        if (collision(ship, asteroids[i])) {
+            ship.health--;
+            asteroids.splice(i, 1);
+
+            if (ship.health <= 0) return;
+        }
+    }
+
+    // Projectile and asteroid collision
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        for (let j = asteroids.length - 1; j >= 0; j--) {
+
+            if (collision(bullets[i], asteroids[j])) {
+                bullets.splice(i, 1);
+                asteroids.splice(j, 1);
+
+                score += 10;
+                break;
+            }
+        }
+    }
+
+    // Remove projectiles outside canvas
+    bullets = bullets.filter(b =>
+        b.x >= 0 && b.x <= canvas.width &&
+        b.y >= 0 && b.y <= canvas.height
+    );
+}
+
+function drawShip() {
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.rotate(ship.angle);
+
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(-15, -12);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-15, 12);
+    ctx.closePath();
+
+    ctx.strokeStyle = "yellow";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawShip();
+
+    // Draw asteroids
+    for (let a of asteroids) {
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = "white";
+        ctx.stroke();
+    }
+
+    // Draw projectiles
+    for (let b of bullets) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, 2 * Math.PI);
+        ctx.fillStyle = "red";
+        ctx.fill();
+    }
+
+    // Display health and score
+    ctx.fillStyle = "white";
+    ctx.font = "18px Arial";
+
+    ctx.fillText("Health: " + ship.health, 10, 25);
+    ctx.fillText("Score: " + score, 10, 50);
+}
+
+function animate() {
+    update();
+    draw();
+    requestAnimationFrame(animate);
+}
+
+createAsteroids();
+animate();
+</script>
+
+</body>
+</html>
