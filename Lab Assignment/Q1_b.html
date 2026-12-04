@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question 1(B)</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Question 1(B) - Filled Triangle</h2>
+
+<canvas id="canvas" width="400" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function drawGrid() {
+    ctx.beginPath();
+    ctx.strokeStyle = "blue";
+    ctx.lineWidth = 0.5;
+
+    for (let x = 0; x <= canvas.width; x += 25) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+    }
+
+    for (let y = 0; y <= canvas.height; y += 25) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+    }
+
+    ctx.stroke();
+}
+
+drawGrid();
+
+// Draw filled triangle
+ctx.beginPath();
+ctx.moveTo(225, 50);
+ctx.lineTo(275, 150);
+ctx.lineTo(325, 100);
+ctx.closePath();
+
+ctx.fillStyle = "lightgreen";
+ctx.fill();
+
+ctx.strokeStyle = "white";
+ctx.lineWidth = 2;
+ctx.stroke();
+
+// Labels
+ctx.fillStyle = "yellow";
+ctx.font = "12px Arial";
+ctx.fillText("(225,50)", 210, 40);
+ctx.fillText("(275,150)", 250, 165);
+ctx.fillText("(325,100)", 330, 95);
+</script>
+
+</body>
+</html>
