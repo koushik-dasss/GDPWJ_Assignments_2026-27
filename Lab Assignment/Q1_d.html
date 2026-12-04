@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question 1(D)</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Question 1(D) - Filled Closed Path</h2>
+
+<canvas id="canvas" width="450" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function drawGrid() {
+    ctx.beginPath();
+    ctx.strokeStyle = "blue";
+    ctx.lineWidth = 0.5;
+
+    for (let x = 0; x <= canvas.width; x += 25) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+    }
+
+    for (let y = 0; y <= canvas.height; y += 25) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+    }
+
+    ctx.stroke();
+}
+
+drawGrid();
+
+// Draw closed path
+ctx.beginPath();
+ctx.moveTo(225, 225);
+ctx.lineTo(275, 325);
+ctx.lineTo(325, 275);
+ctx.lineTo(375, 350);
+ctx.closePath();
+
+ctx.fillStyle = "lightgreen";
+ctx.fill();
+
+ctx.strokeStyle = "white";
+ctx.lineWidth = 2;
+ctx.stroke();
+
+// Labels
+ctx.fillStyle = "yellow";
+ctx.font = "12px Arial";
+ctx.fillText("(225,225)", 200, 215);
+ctx.fillText("(275,325)", 240, 340);
+ctx.fillText("(325,275)", 330, 265);
+ctx.fillText("(375,350)", 375, 365);
+</script>
+
+</body>
+</html>
