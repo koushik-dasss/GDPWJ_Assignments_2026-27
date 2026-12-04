@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pac-Man and Ghosts</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Pac-Man Chased by Ghosts</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+class Pacman {
+    constructor() {
+        this.x = 100;
+        this.y = 200;
+        this.radius = 18;
+        this.speed = 2;
+        this.direction = 0;
+    }
+
+    update() {
+        // Randomly turn left or right by 90 degrees
+        if (Math.random() < 0.02) {
+            if (Math.random() < 0.5)
+                this.direction -= Math.PI / 2;
+            else
+                this.direction += Math.PI / 2;
+        }
+
+        this.x += Math.cos(this.direction) * this.speed;
+        this.y += Math.sin(this.direction) * this.speed;
+
+        this.x = (this.x + canvas.width) % canvas.width;
+        this.y = (this.y + canvas.height) % canvas.height;
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+
+        ctx.arc(this.x, this.y, this.radius,
+                this.direction + 0.3,
+                this.direction + 2 * Math.PI - 0.3);
+
+        ctx.closePath();
+        ctx.fillStyle = "yellow";
+        ctx.fill();
+    }
+}
+
+class Ghost {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.speed = 1;
+    }
+
+    update(target) {
+        let dx = target.x - this.x;
+        let dy = target.y - this.y;
+        let distance = Math.hypot(dx, dy);
+
+        if (distance > 0) {
+            let step = Math.min(this.speed, distance);
+            this.x += dx / distance * step;
+            this.y += dy / distance * step;
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        // Ghost body
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, Math.PI, 0);
+        ctx.lineTo(16, 16);
+        ctx.lineTo(8, 10);
+        ctx.lineTo(0, 16);
+        ctx.lineTo(-8, 10);
+        ctx.lineTo(-16, 16);
+        ctx.closePath();
+
+        ctx.fillStyle = this.color;
+        ctx.fill();
+
+        // Ghost eyes
+        ctx.fillStyle = "white";
+        ctx.beginPath();
+        ctx.arc(-6, -3, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(6, -3, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.restore();
+    }
+}
+
+let pacman = new Pacman();
+
+let ghosts = [
+    new Ghost(450, 100, "red"),
+    new Ghost(500, 300, "cyan"),
+    new Ghost(400, 200, "pink")
+];
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    pacman.update();
+    pacman.draw();
+
+    for (let ghost of ghosts) {
+        ghost.update(pacman);
+        ghost.draw();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
