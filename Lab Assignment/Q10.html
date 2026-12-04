@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Asteroids Game</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>ASTEROIDS GAME</h2>
+
+<canvas id="canvas" width="800" height="550"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<p>UP: Thrust | LEFT/RIGHT: Rotate | SPACE: Shoot / Restart</p>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let ship;
+let asteroids = [];
+let bullets = [];
+let keys = {};
+
+let score = 0;
+let level = 1;
+let gameOver = false;
+
+// Keyboard controls
+document.addEventListener("keydown", function(e) {
+    if (["ArrowUp", "ArrowLeft", "ArrowRight",
+         "Space"].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (e.code === "Space" && !keys.Space) {
+        if (gameOver)
+            startGame();
+        else
+            shoot();
+    }
+
+    keys[e.code] = true;
+});
+
+document.addEventListener("keyup", function(e) {
+    keys[e.code] = false;
+});
+
+// Initialize or restart the game
+function startGame() {
+    ship = {
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        angle: 0,
+        vx: 0,
+        vy: 0,
+        radius: 20,
+        health: 3
+    };
+
+    score = 0;
+    level = 1;
+    gameOver = false;
+
+    bullets = [];
+    keys = {};
+
+    createAsteroids();
+}
+
+// Create asteroids according to level
+function createAsteroids() {
+    asteroids = [];
+
+    for (let i = 0; i < level + 2; i++) {
+        let x, y;
+
+        do {
+            x = Math.random() * canvas.width;
+            y = Math.random() * canvas.height;
+        } while (Math.hypot(x - ship.x, y - ship.y) < 120);
+
+        let vertices = [];
+
+        for (let j = 0; j < 8; j++) {
+            vertices.push(0.7 + Math.random() * 0.3);
+        }
+
+        asteroids.push({
+            x: x,
+            y: y,
+            radius: 25,
+            vx: Math.random() * 2 - 1,
+            vy: Math.random() * 2 - 1,
+            angle: 0,
+            rotation: Math.random() * 0.04 - 0.02,
+            vertices: vertices
+        });
+    }
+}
+
+// Fire projectile
+function shoot() {
+    bullets.push({
+        x: ship.x + 22 * Math.cos(ship.angle),
+        y: ship.y + 22 * Math.sin(ship.angle),
+        vx: ship.vx + 7 * Math.cos(ship.angle),
+        vy: ship.vy + 7 * Math.sin(ship.angle),
+        radius: 3
+    });
+}
+
+// Circle-to-circle collision detection
+function collision(a, b) {
+    let dx = a.x - b.x;
+    let dy = a.y - b.y;
+
+    return Math.hypot(dx, dy) <= a.radius + b.radius;
+}
+
+// Screen wrapping
+function wrap(obj) {
+    obj.x = (obj.x + canvas.width) % canvas.width;
+    obj.y = (obj.y + canvas.height) % canvas.height;
+}
+
+// Update game objects
+function update() {
+    if (gameOver) return;
+
+    // Steering
+    if (keys.ArrowLeft)
+        ship.angle -= 0.05;
+
+    if (keys.ArrowRight)
+        ship.angle += 0.05;
+
+    // Thruster
+    if (keys.ArrowUp) {
+        ship.vx += 0.12 * Math.cos(ship.angle);
+        ship.vy += 0.12 * Math.sin(ship.angle);
+    }
+
+    ship.vx *= 0.99;
+    ship.vy *= 0.99;
+
+    ship.x += ship.vx;
+    ship.y += ship.vy;
+
+    wrap(ship);
+
+    // Move asteroids
+    for (let a of asteroids) {
+        a.x += a.vx;
+        a.y += a.vy;
+        a.angle += a.rotation;
+
+        wrap(a);
+    }
+
+    // Move projectiles
+    for (let b of bullets) {
+        b.x += b.vx;
+        b.y += b.vy;
+    }
+
+    // Ship and asteroid collision
+    for (let i = asteroids.length - 1; i >= 0; i--) {
+        if (collision(ship, asteroids[i])) {
+            ship.health--;
+            asteroids.splice(i, 1);
+
+            if (ship.health <= 0) {
+                gameOver = true;
+                return;
+            }
+        }
+    }
+
+    // Projectile and asteroid collision
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        for (let j = asteroids.length - 1; j >= 0; j--) {
+
+            if (collision(bullets[i], asteroids[j])) {
+                bullets.splice(i, 1);
+                asteroids.splice(j, 1);
+
+                score += 10;
+                break;
+            }
+        }
+    }
+
+    // Remove projectiles outside canvas
+    bullets = bullets.filter(b =>
+        b.x >= 0 && b.x <= canvas.width &&
+        b.y >= 0 && b.y <= canvas.height
+    );
+
+    // Advance to next level
+    if (asteroids.length === 0) {
+        level++;
+        bullets = [];
+        createAsteroids();
+    }
+}
+
+// Draw spaceship
+function drawShip() {
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.rotate(ship.angle);
+
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(-15, -13);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-15, 13);
+    ctx.closePath();
+
+    ctx.strokeStyle = "yellow";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Draw thruster flame
+    if (keys.ArrowUp) {
+        ctx.beginPath();
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-28, 0);
+        ctx.lineTo(-12, 6);
+
+        ctx.strokeStyle = "orange";
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+// Draw irregular asteroids
+function drawAsteroids() {
+    for (let a of asteroids) {
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(a.angle);
+
+        ctx.beginPath();
+
+        for (let i = 0; i < a.vertices.length; i++) {
+            let angle = i * 2 * Math.PI / a.vertices.length;
+            let r = a.radius * a.vertices[i];
+
+            let x = r * Math.cos(angle);
+            let y = r * Math.sin(angle);
+
+            if (i === 0)
+                ctx.moveTo(x, y);
+            else
+                ctx.lineTo(x, y);
+        }
+
+        ctx.closePath();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+    }
+}
+
+// Draw projectiles
+function drawBullets() {
+    for (let b of bullets) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, 2 * Math.PI);
+
+        ctx.fillStyle = "red";
+        ctx.fill();
+    }
+}
+
+// Display game information
+function drawInfo() {
+    ctx.fillStyle = "white";
+    ctx.font = "18px Arial";
+
+    ctx.fillText("Health: " + ship.health, 20, 30);
+    ctx.fillText("Score: " + score, 20, 55);
+    ctx.fillText("Level: " + level, 20, 80);
+}
+
+// Game Over screen
+function drawGameOver() {
+    ctx.fillStyle = "rgba(0,0,0,0.8)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "red";
+    ctx.font = "40px Arial";
+    ctx.fillText("GAME OVER", canvas.width / 2, 240);
+
+    ctx.fillStyle = "white";
+    ctx.font = "22px Arial";
+
+    ctx.fillText("Final Score: " + score,
+                 canvas.width / 2, 285);
+
+    ctx.fillText("Press SPACE to Restart",
+                 canvas.width / 2, 330);
+
+    ctx.textAlign = "left";
+}
+
+// Draw complete game scene
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawAsteroids();
+    drawBullets();
+    drawShip();
+    drawInfo();
+
+    if (gameOver) {
+        drawGameOver();
+    }
+}
+
+// Main game loop
+function animate() {
+    update();
+    draw();
+    requestAnimationFrame(animate);
+}
+
+startGame();
+animate();
+</script>
+
+</body>
+</html>
