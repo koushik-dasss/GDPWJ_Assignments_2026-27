@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inheritance in Game Development</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>Mass, Asteroid and Ship - Inheritance</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+// Parent class
+class Mass {
+    constructor(x, y, mass) {
+        this.x = x;
+        this.y = y;
+        this.mass = mass;
+
+        this.vx = Math.random() * 2 - 1;
+        this.vy = Math.random() * 2 - 1;
+    }
+
+    move() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        this.x = (this.x + canvas.width) % canvas.width;
+        this.y = (this.y + canvas.height) % canvas.height;
+    }
+}
+
+// Asteroid subclass
+class Asteroid extends Mass {
+    constructor(x, y) {
+        super(x, y, 20);
+        this.radius = 20;
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+}
+
+// Ship subclass
+class Ship extends Mass {
+    constructor(x, y) {
+        super(x, y, 15);
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        ctx.beginPath();
+        ctx.moveTo(20, 0);
+        ctx.lineTo(-15, -12);
+        ctx.lineTo(-8, 0);
+        ctx.lineTo(-15, 12);
+        ctx.closePath();
+
+        ctx.strokeStyle = "yellow";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+    }
+}
+
+let ship = new Ship(300, 200);
+let asteroids = [];
+
+for (let i = 0; i < 8; i++) {
+    asteroids.push(new Asteroid(
+        Math.random() * canvas.width,
+        Math.random() * canvas.height
+    ));
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ship.move();
+    ship.draw();
+
+    for (let a of asteroids) {
+        a.move();
+        a.draw();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
