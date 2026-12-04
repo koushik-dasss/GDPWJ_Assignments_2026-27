@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Canvas Transformations</title>
+</head>
+<body style="background:#151515; color:white; text-align:center">
+
+<h2>HTML5 Canvas Transformations</h2>
+
+<canvas id="canvas" width="600" height="400"
+        style="background:black; border:1px solid white">
+</canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+// Draw a spaceship
+function drawShip(color) {
+    ctx.beginPath();
+    ctx.moveTo(0, -25);
+    ctx.lineTo(-20, 20);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(20, 20);
+    ctx.closePath();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+function label(text, x, y) {
+    ctx.fillStyle = "white";
+    ctx.font = "13px Arial";
+    ctx.fillText(text, x, y);
+}
+
+// Original object
+ctx.save();
+ctx.translate(75, 90);
+drawShip("white");
+ctx.restore();
+label("Original", 50, 145);
+
+// 1. Translation
+ctx.save();
+ctx.translate(210, 90);
+drawShip("yellow");
+ctx.restore();
+label("Translation", 175, 145);
+
+// 2. Rotation
+ctx.save();
+ctx.translate(350, 90);
+ctx.rotate(Math.PI / 4);
+drawShip("lightgreen");
+ctx.restore();
+label("Rotation", 325, 145);
+
+// 3. Scaling
+ctx.save();
+ctx.translate(500, 90);
+ctx.scale(1.5, 1.5);
+drawShip("cyan");
+ctx.restore();
+label("Scaling", 475, 155);
+
+// 4. Transformation matrix
+ctx.save();
+ctx.setTransform(1, 0.3, 0.3, 1, 120, 270);
+drawShip("orange");
+ctx.restore();
+label("Transformation Matrix", 50, 335);
+
+// 5. Saving and restoring state
+ctx.save();
+ctx.translate(330, 270);
+ctx.rotate(Math.PI / 6);
+drawShip("red");
+ctx.restore();
+
+// Draw without the previous rotation
+ctx.save();
+ctx.translate(470, 270);
+drawShip("white");
+ctx.restore();
+
+label("Save and Restore", 335, 335);
+</script>
+
+</body>
+</html>
